@@ -1,12 +1,3 @@
-# Análise Climática - aplicativo de janela (Tkinter)
-#
-# Para executar:
-#     pip install pandas matplotlib
-#     python app_clima.py
-#
-# (o Tkinter já vem instalado com o Python no Windows e no macOS;
-#  no Linux:  sudo apt install python3-tk)
-
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -215,10 +206,10 @@ def desenhar_grafico(fig, nome_param, datas, series):
 # ===============================================================
 # PARTE 2 - INTERFACE (janelas)
 # ===============================================================
-class App(tk.Tk):
+class App(tk.Tk):                # Criação do app que herda tk.Tk, a janela principal
     def __init__(self):
-        super().__init__()
-        self.title("Análise Climática")
+        super().__init__()       #Inicializa a janela do Tkinter
+        self.title("Análise Climática")   
         self.geometry("900x620")
         self.df = None            # dados carregados do CSV
         self.mostrando = "tabela"  # "tabela" ou "grafico"
@@ -229,16 +220,16 @@ class App(tk.Tk):
 
     # ---------------- TELA 1: escolher o arquivo ----------------
     def criar_tela1(self):
-        tela = ttk.Frame(self, padding=40)
+        tela = ttk.Frame(self, padding=40)       # cria um frame com espaçamento interno de 40 pixels
         ttk.Label(tela, text="Análise Climática", font=("Arial", 22, "bold")).pack(pady=10)
         ttk.Label(tela, text="Passo 1: escolha o arquivo CSV", font=("Arial", 13)).pack(pady=10)
         ttk.Button(tela, text="Escolher arquivo...", command=self.escolher_arquivo).pack(pady=10)
         return tela
 
     def escolher_arquivo(self):
-        caminho = filedialog.askopenfilename(
-            title="Escolha o arquivo CSV",
-            filetypes=[("Arquivos CSV", "*.csv"), ("Todos os arquivos", "*.*")])
+        caminho = filedialog.askopenfilename(     # Pega o endreço do arquivo CSV escolhido pelo usuário
+            title="Escolha o arquivo CSV",        
+            filetypes=[("Arquivos CSV", "*.csv"), ("Todos os arquivos", "*.*")])     # filtro para mostrar apenas arquivos CSV
         if not caminho:
             return
         try:
@@ -258,14 +249,14 @@ class App(tk.Tk):
 
     # ---------------- TELA 2: período, parâmetro e resultados ----------------
     def criar_tela2(self):
-        tela = ttk.Frame(self, padding=10)
+        tela = ttk.Frame(self, padding=10)        # cria um frame com espaçamento interno de 10 pixels
 
         # --- linha de cima: formulário ---
-        form = ttk.Frame(tela)
+        form = ttk.Frame(tela)                    # cria um frame para o formulário
         form.pack(fill="x")
 
         ttk.Label(form, text="Data inicial:").pack(side="left")
-        self.ed_inicio = ttk.Entry(form, width=11)
+        self.ed_inicio = ttk.Entry(form, width=11)               # cria o campoe de texto
         self.ed_inicio.pack(side="left", padx=5)
 
         ttk.Label(form, text="Data final:").pack(side="left")
@@ -273,7 +264,7 @@ class App(tk.Tk):
         self.ed_fim.pack(side="left", padx=5)
 
         ttk.Label(form, text="Parâmetro:").pack(side="left")
-        self.cb_param = ttk.Combobox(form, values=list(PARAMETROS), state="readonly", width=18)
+        self.cb_param = ttk.Combobox(form, values=list(PARAMETROS), state="readonly", width=18)      # cria a caixa de seleção com os parâmetros disponíveis
         self.cb_param.current(0)
         self.cb_param.pack(side="left", padx=5)
 
@@ -294,8 +285,8 @@ class App(tk.Tk):
         self.area.pack(fill="both", expand=True)
 
         self.quadro_tabela = ttk.Frame(self.area)
-        self.tabela = ttk.Treeview(self.quadro_tabela, columns=("indicador", "valor"),
-                                   show="headings", height=8)
+        self.tabela = ttk.Treeview(self.quadro_tabela, columns=("indicador", "valor"),    #Criação da tabela
+                                   show="headings", height=8)                         # Mostra o cabeçalho das colunas e dados
         self.tabela.heading("indicador", text="Indicador")
         self.tabela.heading("valor", text="Valor")
         self.tabela.column("indicador", width=330)
@@ -303,9 +294,9 @@ class App(tk.Tk):
         self.tabela.pack(fill="both", expand=True)
 
         self.quadro_grafico = ttk.Frame(self.area)
-        self.fig = Figure(figsize=(7, 4), dpi=100)
-        self.canvas = FigureCanvasTkAgg(self.fig, master=self.quadro_grafico)
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        self.fig = Figure(figsize=(7, 4), dpi=100)          # Cria a figura do matplotlib
+        self.canvas = FigureCanvasTkAgg(self.fig, master=self.quadro_grafico)        # Cria o canvas que liga a figura ao tkinter
+        self.canvas.get_tk_widget().pack(fill="both", expand=True)            #Pega do canvas o componnente do tkinter e coloca no quadro do gráfico
 
         self.quadro_tabela.pack(fill="both", expand=True)   # começa mostrando a tabela
         return tela
@@ -317,7 +308,7 @@ class App(tk.Tk):
     def analisar(self):
         # 1) lê as datas digitadas
         try:
-            inicio = pd.to_datetime(self.ed_inicio.get(), format="%d/%m/%Y")
+            inicio = pd.to_datetime(self.ed_inicio.get(), format="%d/%m/%Y")    # Lê o formato das datas
             fim = pd.to_datetime(self.ed_fim.get(), format="%d/%m/%Y")
         except ValueError:
             messagebox.showwarning("Atenção", "Digite as datas no formato dd/mm/aaaa.")
@@ -328,9 +319,9 @@ class App(tk.Tk):
 
         # 2) filtra o período e descarta dias sem medição
         nome_param = self.cb_param.get()
-        funcao, colunas = PARAMETROS[nome_param]
+        funcao, colunas = PARAMETROS[nome_param]          # Busca o par do parâmetro
         d = self.df[(self.df["time"] >= inicio) & (self.df["time"] <= fim)]
-        d = d.dropna(subset=colunas)
+        d = d.dropna(subset=colunas)        # Remoção das linhas vazias
         if d.empty:
             messagebox.showinfo("Sem dados", "Não há dados para este período.")
             return
@@ -338,10 +329,10 @@ class App(tk.Tk):
         # 3) calcula e mostra
         tabela, series = funcao(d)
 
-        for linha in self.tabela.get_children():
+        for linha in self.tabela.get_children():      # Limpa a tabela da análise anterior
             self.tabela.delete(linha)
         for indicador, valor in tabela:
-            self.tabela.insert("", "end", values=(indicador, valor))
+            self.tabela.insert("", "end", values=(indicador, valor))   # Insere os valores na tabela
 
         desenhar_grafico(self.fig, nome_param, d["time"], series)
         self.canvas.draw()
@@ -366,5 +357,5 @@ class App(tk.Tk):
             self.canvas.draw()
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":    # Se o arquivo for executado diretamente, cria a janela do aplicativo
     App().mainloop()
