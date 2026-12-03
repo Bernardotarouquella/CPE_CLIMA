@@ -7,9 +7,8 @@ from matplotlib.ticker import FuncFormatter
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 
-# ===============================================================
 # PARTE 1 - LEITURA DO ARQUIVO E CÁLCULOS (sem interface)
-# ===============================================================
+
 def ler_dados(caminho):
     """Lê o CSV, ignorando as linhas de metadados do topo."""
     with open(caminho, encoding="utf-8") as f:
@@ -203,9 +202,8 @@ def desenhar_grafico(fig, nome_param, datas, series):
     fig.tight_layout()
 
 
-# ===============================================================
 # PARTE 2 - INTERFACE (janelas)
-# ===============================================================
+
 class App(tk.Tk):                # Criação do app que herda tk.Tk, a janela principal
     def __init__(self):
         super().__init__()       #Inicializa a janela do Tkinter
